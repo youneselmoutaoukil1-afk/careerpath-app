@@ -1,0 +1,338 @@
+/* =========================================================
+   CareerPath AI — feuille de style
+   Thème : bleu nuit + lumière bleue (même style sur toutes les pages)
+   ========================================================= */
+:root {
+    --fond:    #050B1F;   /* fond de la page (bleu presque noir) */
+    --carte:   #0B1638;   /* fond des cartes */
+    --carte2:  #0F1E4D;   /* fond des champs et des choix */
+    --trait:   #1F3577;   /* bordures */
+    --bleu:    #2563FF;   /* bleu principal : boutons */
+    --ciel:    #5BB8FF;   /* bleu clair : chiffres, liens */
+    --texte:   #E6EEFF;   /* texte principal */
+    --gris:    #8EA3CC;   /* texte secondaire */
+    --vert:    #34D399;
+    --rouge:   #F87171;
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Manrope", "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--texte);
+    background: var(--fond);
+    /* lumière bleue en haut de toutes les pages */
+    background-image: radial-gradient(ellipse 80% 50% at 50% -10%, #1B3FA8 0, transparent 70%);
+    background-repeat: no-repeat;
+}
+h1, h2, h3 {
+    font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
+    line-height: 1.15;
+    margin: 0 0 12px;
+    color: #fff;
+}
+h2 { font-size: 26px; }
+h3 { font-size: 19px; }
+p { margin: 0 0 10px; }
+a { color: var(--ciel); text-decoration: none; font-weight: 700; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--ciel);
+    outline-offset: 2px;
+}
+
+/* ===== Menu en haut ===== */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(5, 11, 31, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #15224A;
+    padding: 14px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+}
+.logo:hover { text-decoration: none; }
+.logo span { color: var(--ciel); }
+.navbar nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.navbar nav a { color: var(--gris); font-weight: 500; }
+.navbar nav a:hover { color: #fff; text-decoration: none; }
+.navbar nav a.btn { color: #fff; }
+.navbar nav span { color: var(--gris); }
+.navbar nav form { margin: 0; }
+
+/* ===== Contenu ===== */
+.container { flex: 1; width: 100%; max-width: 1040px; margin: 40px auto; padding: 0 20px; }
+.card {
+    background: var(--carte);
+    border: 1px solid var(--trait);
+    border-radius: 16px;
+    padding: 26px;
+    margin-bottom: 20px;
+}
+.card p { color: var(--gris); }
+.card p strong { color: #fff; }
+
+/* ===== Boutons ===== */
+.btn {
+    display: inline-block;
+    background: var(--bleu);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(37, 99, 255, 0.45);
+}
+.btn:hover { background: #3B74FF; text-decoration: none; }
+.btn-clair { background: var(--carte2); color: var(--texte); border: 1px solid var(--trait); box-shadow: none; }
+.btn-clair:hover { background: #16296A; }
+.btn-grand { padding: 14px 30px; font-size: 17px; }
+
+/* ===== Formulaires ===== */
+label { display: block; margin: 16px 0 6px; font-weight: 700; color: var(--texte); }
+input, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--texte);
+    background: var(--carte2);
+}
+input:focus, select:focus { border-color: var(--ciel); }
+input[type="file"] { padding: 10px; }
+input[type="file"]::file-selector-button {
+    background: var(--bleu); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; margin-right: 12px; font-weight: 700; cursor: pointer;
+}
+select option { background: var(--carte2); }
+
+/* ===== Messages ===== */
+.alert-success { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); color: #A7F3D0; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
+.alert-error   { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); color: #FECACA; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
+.alert-error p { margin: 4px 0; color: #FECACA; }
+
+/* ===== Page d'accueil : bandeau ===== */
+.hero { text-align: center; padding: 30px 0 40px; }
+.pastille {
+    display: inline-block;
+    border: 1px solid #2A4597;
+    background: #0D1B45;
+    color: #9CC0FF;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+}
+.hero h1 {
+    font-size: clamp(36px, 6vw, 62px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    max-width: 820px;
+    margin: 20px auto 16px;
+    /* titre en dégradé blanc → bleu */
+    background: linear-gradient(180deg, #ffffff, #9DB8F0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.hero > p { font-size: 18px; color: var(--gris); max-width: 34em; margin: 0 auto 28px; }
+.lien-clair { color: #fff; margin-left: 18px; font-weight: 500; }
+
+/* aperçu sous le titre */
+.apercu {
+    max-width: 860px;
+    margin: 50px auto 0;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 18px;
+    text-align: left;
+    background: rgba(11, 22, 56, 0.7);
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    box-shadow: 0 30px 90px rgba(22, 82, 240, 0.35);
+}
+.apercu .card { margin: 0; background: var(--carte2); }
+.petit { font-size: 14px; color: var(--gris); margin: 10px 0 6px; }
+.anneau {
+    width: 120px; height: 120px; margin: 10px auto; border-radius: 50%;
+    background: conic-gradient(var(--ciel) 0 62%, #1A2D66 0);
+    display: grid; place-items: center;
+}
+.anneau div {
+    width: 92px; height: 92px; border-radius: 50%; background: var(--carte2);
+    display: grid; place-items: center;
+    font-family: "Bricolage Grotesque", sans-serif; font-size: 32px; font-weight: 800;
+}
+.apercu .card:first-child { text-align: center; }
+.tag { display: inline-block; background: #163172; color: #9CC0FF; border-radius: 8px; padding: 4px 12px; margin: 3px 4px 3px 0; font-size: 14px; }
+.tag-vide { background: transparent; border: 1px dashed #3B5BA8; color: var(--gris); }
+.jauge { height: 10px; background: #1A2D66; border-radius: 999px; overflow: hidden; }
+.jauge i { display: block; height: 100%; background: var(--ciel); border-radius: 999px; }
+
+/* ===== Page d'accueil : parcours ===== */
+.parcours { margin-top: 70px; }
+.parcours h2 { text-align: center; margin-bottom: 34px; }
+.chemin {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 50px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    position: relative;
+}
+/* la ligne en pointillés qui relie les étapes = le "chemin de carrière" */
+.chemin::before {
+    content: "";
+    position: absolute;
+    top: 34px;
+    left: 12%;
+    right: 12%;
+    border-top: 2px dashed #2A4597;
+}
+.chemin li { position: relative; text-align: center; padding: 0 8px; }
+.chemin img {
+    width: 68px; height: 68px; padding: 15px;
+    background: var(--carte2);
+    border: 1px solid #2A4597;
+    border-radius: 50%;
+    position: relative;
+    box-shadow: 0 0 24px rgba(37, 99, 255, 0.35);
+}
+.chemin h3 { margin-top: 14px; }
+.chemin p { color: var(--gris); font-size: 15px; margin: 0; }
+
+/* ===== Page d'accueil : formule du score ===== */
+.formule { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.formule p { margin: 0; }
+.barre-score { display: flex; border-radius: 14px; overflow: hidden; text-align: center; color: #fff; }
+.barre-score div { padding: 18px 10px; }
+.barre-score strong { font-family: "Bricolage Grotesque", sans-serif; font-size: 28px; }
+.part-cv   { flex: 40; background: #163172; }
+.part-test { flex: 60; background: var(--bleu); }
+
+/* ===== Cartes en ligne (admin, analyse du CV) ===== */
+.etapes { display: flex; gap: 16px; flex-wrap: wrap; }
+.etapes .card { flex: 1; min-width: 220px; }
+.etapes .card h3 { font-size: 30px; color: var(--ciel); }
+
+/* ===== Nhar 6 : page d'analyse du CV ===== */
+.score { font-size: 20px; margin: 10px 0; color: var(--texte); }
+.score strong { font-family: "Bricolage Grotesque", sans-serif; color: var(--ciel); font-size: 32px; }
+.card ul { padding-left: 20px; line-height: 1.9; color: var(--texte); margin: 0; }
+.card form { margin-top: 16px; }
+
+/* ===== Nhar 7 : QCM ===== */
+.question h3 { font-size: 18px; margin: 10px 0 14px; }
+.competence {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #9CC0FF !important;
+    background: #163172;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin: 0;
+}
+.choix {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    background: var(--carte2);
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+.choix:hover { border-color: #3B5BA8; }
+.choix:has(input:checked) { border-color: var(--ciel); background: #132A66; }
+.choix input { width: auto; margin: 0; accent-color: var(--ciel); }
+.question.juste { border-left: 5px solid var(--vert); }
+.question.faux  { border-left: 5px solid var(--rouge); }
+.explication { font-style: italic; }
+
+/* ===== Pied de page ===== */
+.footer {
+    border-top: 1px solid #15224A;
+    color: var(--gris);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px 20px;
+    font-size: 14px;
+    text-align: center;
+}
+.footer p { margin: 0; }
+
+/* ===== Téléphone ===== */
+@media (max-width: 760px) {
+    .navbar { padding: 12px 16px; }
+    .navbar nav { gap: 14px; }
+    .apercu { grid-template-columns: 1fr; }
+    .chemin { grid-template-columns: 1fr 1fr; }
+    .chemin::before { display: none; }
+    .formule { grid-template-columns: 1fr; }
+    .lien-clair { display: block; margin: 16px 0 0; }
+}
+
+/* ===== Titres des blocs (analyse du CV) ===== */
+.etapes .card h3 { font-size: 20px; color: #fff; }
+/* chiffres du tableau de bord admin */
+.chiffres .card h3 { font-size: 36px; color: var(--ciel); margin-bottom: 4px; }
+
+/* ===== Profil ===== */
+.profil-entete { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.profil-entete h2 { margin: 0; }
+.profil-entete p { margin: 0; }
+.profil-entete .btn { margin-left: auto; }
+.avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--bleu); color: #fff;
+    font-family: "Bricolage Grotesque", sans-serif; font-size: 26px; font-weight: 800;
+    box-shadow: 0 0 24px rgba(37, 99, 255, 0.5);
+}
+.ligne {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 14px; margin: 8px 0;
+    background: var(--carte2); border: 1px solid var(--trait); border-radius: 10px;
+}
+.ligne span:first-child { flex: 1; min-width: 180px; }
+.badge { background: #163172; color: var(--ciel); font-weight: 700; padding: 3px 12px; border-radius: 999px; font-size: 14px; }
+.badge-clair { background: transparent; border: 1px solid var(--trait); color: var(--gris); }
+
+/* ===== Anti-triche : une question à la fois + chrono ===== */
+.question-haut { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--gris); font-size: 14px; margin-bottom: 10px; }
+.chrono { font-size: 18px; margin: 14px 0; color: var(--texte) !important; }
+.chrono strong { font-family: "Bricolage Grotesque", sans-serif; font-size: 28px; color: var(--ciel); }
+.chrono strong.urgent { color: var(--rouge); }
+.question form .btn { margin-top: 10px; }
