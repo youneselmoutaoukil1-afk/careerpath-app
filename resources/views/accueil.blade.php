@@ -4,7 +4,6 @@
 
 @section('content')
 
-    {{-- ===== Bandeau principal ===== --}}
     <section class="hero">
         <span class="pastille">Analyse de CV par IA · QCM · Score</span>
 
@@ -20,7 +19,6 @@
             <a href="/profil" class="lien-clair">Voir mon profil</a>
         @endauth
 
-        {{-- Aperçu de ce que l'étudiant obtient --}}
         <div class="apercu">
             <div class="card">
                 <p class="petit">Score global</p>
@@ -44,7 +42,6 @@
         </div>
     </section>
 
-    {{-- ===== Le parcours en 4 étapes ===== --}}
     <section class="parcours">
         <h2>Ton parcours en 4 étapes</h2>
 
@@ -72,7 +69,6 @@
         </ol>
     </section>
 
-    {{-- ===== Le calcul du score ===== --}}
     <section class="formule card">
         <div>
             <h2>Comment on calcule ton score</h2>

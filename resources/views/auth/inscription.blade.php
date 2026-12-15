@@ -6,7 +6,6 @@
 <div class="card" style="max-width: 450px; margin: auto;">
     <h2>Créer un compte</h2>
 
-    {{-- Erreurs de validation --}}
     @if ($errors->any())
         <div class="alert-error">
             @foreach ($errors->all() as $erreur)

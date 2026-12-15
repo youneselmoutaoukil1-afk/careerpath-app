@@ -9,10 +9,8 @@
         <span>Question {{ $numero }} / {{ $total }}</span>
     </div>
 
-    {{-- Barre de progression --}}
     <div class="jauge"><i style="width: {{ ($numero - 1) / $total * 100 }}%"></i></div>
 
-    {{-- Chrono anti-triche --}}
     <p class="chrono">Temps restant : <strong id="secondes">{{ $reste }}</strong> s</p>
 
     @if (session('erreur'))
@@ -40,8 +38,6 @@
         Si le temps est écoulé, la question compte comme fausse.</p>
 </div>
 
-{{-- Compte à rebours : quand il arrive à 0, la réponse est envoyée automatiquement.
-     (Laravel vérifie aussi le temps côté serveur.) --}}
 <script>
     let reste = {{ $reste }};
     const affichage = document.getElementById('secondes');

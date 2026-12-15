@@ -10,7 +10,6 @@ class ProfilController extends Controller
     {
         $user = $request->user();
 
-        // Relations (C4) : les CV et les tests de l'étudiant
         $cvs = $user->cvs()->with('poste')->get();
         $tests = $user->tests()->with('poste')->orderBy('created_at', 'desc')->get();
 

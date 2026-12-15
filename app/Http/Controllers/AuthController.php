@@ -9,13 +9,11 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Afficher le formulaire d'inscription
     public function showRegister()
     {
         return view('auth.inscription');
     }
 
-    // Enregistrer un nouvel étudiant (comme register() du TP3)
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -23,7 +21,6 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
-            // Messages d'erreur en français
             'name.required' => 'Le nom est obligatoire.',
             'email.required' => "L'email est obligatoire.",
             'email.email' => "L'adresse email n'est pas valide.",
@@ -37,21 +34,19 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'user', // le rôle est toujours "user" : jamais choisi par le client (TP3)
+            'role' => 'user',
         ]);
 
-        Auth::login($user); // l'étudiant est connecté directement
+        Auth::login($user);
 
         return redirect('/')->with('success', 'Compte créé avec succès. Bienvenue !');
     }
 
-    // Afficher le formulaire de connexion
     public function showLogin()
     {
         return view('auth.connexion');
     }
 
-    // Connexion (comme login() du TP3)
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -65,12 +60,11 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        $request->session()->regenerate(); // sécurité : nouvelle session après connexion
+        $request->session()->regenerate();
 
         return redirect('/')->with('success', 'Connexion réussie.');
     }
 
-    // Déconnexion (comme logout() du TP3)
     public function logout(Request $request)
     {
         Auth::logout();

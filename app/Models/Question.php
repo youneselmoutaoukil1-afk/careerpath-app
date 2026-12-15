@@ -13,10 +13,9 @@ class Question extends Model
 
     protected $casts = [
         'choix' => 'array',
-        'affichee_a' => 'datetime', // heure d'affichage (anti-triche)
+        'affichee_a' => 'datetime',
     ];
 
-    // Une question appartient à un test
     public function test()
     {
         return $this->belongsTo(Test::class);

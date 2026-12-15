@@ -17,7 +17,6 @@
         <p>Ce CV n'a pas encore été analysé par l'IA.</p>
     @endif
 
-    {{-- Bouton pour (re)lancer l'analyse --}}
     <form method="POST" action="/cv/{{ $cv->id }}/analyser">
         @csrf
         <button type="submit" class="btn">
@@ -71,7 +70,6 @@
         </div>
     </div>
 
-    {{-- Nhar 7 : le QCM --}}
     <div class="card">
         <h3>Teste tes compétences</h3>
         <p>L'IA va créer un QCM de 10 questions sur les compétences du poste (ça prend environ 30 secondes).</p>

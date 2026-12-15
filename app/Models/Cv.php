@@ -10,19 +10,16 @@ class Cv extends Model
 
     protected $casts = ['analyse' => 'array'];
 
-    // Un CV appartient à un étudiant
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Un CV est déposé pour un poste
     public function poste()
     {
         return $this->belongsTo(Poste::class);
     }
 
-    // Un CV peut avoir plusieurs tests
     public function tests()
     {
         return $this->hasMany(Test::class);

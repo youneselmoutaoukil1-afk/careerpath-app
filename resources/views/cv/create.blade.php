@@ -14,7 +14,6 @@
         </div>
     @endif
 
-    {{-- enctype obligatoire pour envoyer un fichier --}}
     <form method="POST" action="/cv" enctype="multipart/form-data">
         @csrf
 

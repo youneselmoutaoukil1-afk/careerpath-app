@@ -31,7 +31,6 @@ class Test extends Model
         return $this->belongsTo(Poste::class);
     }
 
-    // Un test contient plusieurs questions
     public function questions()
     {
         return $this->hasMany(Question::class);

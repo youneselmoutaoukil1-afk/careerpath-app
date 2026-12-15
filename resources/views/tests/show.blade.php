@@ -16,7 +16,6 @@
     <p><a href="/cv/{{ $test->cv_id }}">← Retour à l'analyse du CV</a></p>
 </div>
 
-{{-- Nhar 8 : recommandations + entraînement --}}
 <div class="card">
     <h3>Recommandations</h3>
 
@@ -37,7 +36,6 @@
     @endif
 </div>
 
-{{-- ===== Correction ===== --}}
 @foreach ($questions as $i => $q)
     <div class="card question {{ $q->reponse_etudiant == $q->bonne_reponse ? 'juste' : 'faux' }}">
         <p class="competence">{{ $q->competence }}</p>
