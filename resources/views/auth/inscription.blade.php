@@ -3,36 +3,49 @@
 @section('title', 'Inscription')
 
 @section('content')
-<div class="card" style="max-width: 450px; margin: auto;">
-    <h2>Créer un compte</h2>
-
-    @if ($errors->any())
-        <div class="alert-error">
-            @foreach ($errors->all() as $erreur)
-                <p>{{ $erreur }}</p>
-            @endforeach
+<div class="auth">
+    <div class="card auth-carte">
+        <div class="auth-avatar">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 4-6 8-6s8 2 8 6M19 8v6M16 11h6"/></svg>
         </div>
-    @endif
 
-    <form method="POST" action="/inscription">
-        @csrf
+        <h1>Créer un compte</h1>
 
-        <label>Nom complet</label>
-        <input type="text" name="name" value="{{ old('name') }}" required>
+        @if ($errors->any())
+            <div class="alert-error">
+                @foreach ($errors->all() as $erreur)
+                    <p>{{ $erreur }}</p>
+                @endforeach
+            </div>
+        @endif
 
-        <label>Email</label>
-        <input type="email" name="email" value="{{ old('email') }}" required>
+        <form method="POST" action="/inscription">
+            @csrf
 
-        <label>Mot de passe (8 caractères minimum)</label>
-        <input type="password" name="password" required>
+            <div class="champ">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <input type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Nom complet" aria-label="Nom complet" required>
+            </div>
 
-        <label>Confirmer le mot de passe</label>
-        <input type="password" name="password_confirmation" required>
+            <div class="champ">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="Email" aria-label="Email" required>
+            </div>
 
-        <br><br>
-        <button type="submit" class="btn">S'inscrire</button>
-    </form>
+            <div class="champ">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="password" name="password" placeholder="Mot de passe (8 caractères min.)" aria-label="Mot de passe" required>
+            </div>
 
-    <p>Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
+            <div class="champ">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirmer le mot de passe" aria-label="Confirmer le mot de passe" required>
+            </div>
+
+            <button type="submit" class="btn btn-grand">S'inscrire</button>
+        </form>
+    </div>
+
+    <p class="bas">Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
 </div>
 @endsection
