@@ -6,36 +6,35 @@
     <title>@yield('title') - CareerPath AI</title>
 
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-
+    <link rel="preload" href="{{ asset('fonts/inter-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body>
+<body class="@yield('body_class')">
 
     <header class="navbar">
         <a href="/" class="logo">
-            <img src="{{ asset('images/logo.svg') }}" alt="" width="34" height="34">
-            CareerPath <span>AI</span>
+            <img src="{{ asset('images/logo.svg') }}" alt="" width="30" height="30">
+            <span class="nom-site">CareerPath AI</span>
         </a>
 
         <nav>
-            <a href="/">Accueil</a>
+            <a href="/" class="{{ request()->is('/') ? 'actif' : '' }}">Accueil</a>
 
             @guest
-                <a href="/connexion">Connexion</a>
-                <a href="/inscription" class="btn">Inscription</a>
+                <a href="/connexion" class="{{ request()->is('connexion') ? 'actif' : '' }}">Connexion</a>
+                <a href="/inscription" class="btn">Commencer</a>
             @endguest
 
             @auth
-                <a href="/cv/nouveau">Nouvelle analyse</a>
-                <a href="/profil">Mon profil</a>
+                <a href="/cv/nouveau" class="{{ request()->is('cv*') ? 'actif' : '' }}">Nouvelle analyse</a>
+                <a href="/profil" class="{{ request()->is('profil') ? 'actif' : '' }}">Mon profil</a>
                 @if (auth()->user()->role === 'admin')
-                    <a href="/admin/dashboard">Admin</a>
+                    <a href="/admin/dashboard" class="{{ request()->is('admin*') ? 'actif' : '' }}">Admin</a>
                 @endif
-                <span>Bonjour, {{ auth()->user()->name }}</span>
+                <a href="/profil" class="utilisateur">
+                    <span class="avatar-mini">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                    {{ auth()->user()->name }}
+                </a>
                 <form method="POST" action="/deconnexion">
                     @csrf
                     <button type="submit" class="btn btn-clair">Déconnexion</button>
@@ -53,9 +52,42 @@
     </main>
 
     <footer class="footer">
-        <img src="{{ asset('images/logo.svg') }}" alt="" width="24" height="24">
         <p>CareerPath AI — 2026</p>
     </footer>
 
+    <nav class="dock" aria-label="Menu mobile">
+        <a href="/" class="{{ request()->is('/') ? 'actif' : '' }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>
+            <span>Accueil</span>
+        </a>
+        @guest
+            <a href="/connexion" class="{{ request()->is('connexion') ? 'actif' : '' }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <span>Connexion</span>
+            </a>
+            <a href="/inscription" class="{{ request()->is('inscription') ? 'actif' : '' }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Inscription</span>
+            </a>
+        @endguest
+        @auth
+            <a href="/cv/nouveau" class="{{ request()->is('cv*') ? 'actif' : '' }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                <span>Analyse</span>
+            </a>
+            <a href="/profil" class="{{ request()->is('profil') ? 'actif' : '' }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <span>Profil</span>
+            </a>
+            @if (auth()->user()->role === 'admin')
+                <a href="/admin/dashboard" class="{{ request()->is('admin*') ? 'actif' : '' }}">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                    <span>Admin</span>
+                </a>
+            @endif
+        @endauth
+    </nav>
+
+    <script src="{{ asset('js/animations.js') }}"></script>
 </body>
 </html>
