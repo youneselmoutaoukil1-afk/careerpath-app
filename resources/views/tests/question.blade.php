@@ -2,52 +2,70 @@
 
 @section('title', 'QCM')
 
+@section('body_class', 'examen')
+
 @section('content')
-<div class="card question">
-    <div class="question-haut">
-        <span>{{ $test->training ? 'Entraînement' : 'QCM' }} — {{ $test->poste->titre }}</span>
-        <span>Question {{ $numero }} / {{ $total }}</span>
+<div class="examen-haut">
+    <div class="examen-titre">
+        <img src="{{ asset('images/logo.svg') }}" alt="" width="30" height="30">
+        <div>
+            <strong>{{ $test->training ? 'Entraînement' : 'QCM' }} · {{ $test->poste->titre }}</strong>
+            Question {{ $numero }} / {{ $total }}
+        </div>
     </div>
 
-    <div class="jauge"><i style="width: {{ ($numero - 1) / $total * 100 }}%"></i></div>
-
-    <p class="chrono">Temps restant : <strong id="secondes">{{ $reste }}</strong> s</p>
-
-    @if (session('erreur'))
-        <div class="alert-error">{{ session('erreur') }}</div>
-    @endif
-
-    <p class="competence">{{ $question->competence }}</p>
-    <h3>{{ $question->enonce }}</h3>
-
-    <form id="form-question" method="POST" action="/tests/{{ $test->id }}/repondre">
-        @csrf
-        <input type="hidden" name="question_id" value="{{ $question->id }}">
-
-        @foreach ($question->choix as $numeroChoix => $texte)
-            <label class="choix">
-                <input type="radio" name="reponse" value="{{ $numeroChoix }}">
-                {{ $texte }}
-            </label>
-        @endforeach
-
-        <button type="submit" class="btn">Valider et continuer</button>
-    </form>
-
-    <p class="petit">Une seule question à la fois, pas de retour en arrière.
-        Si le temps est écoulé, la question compte comme fausse.</p>
+    <div class="anneau chrono" id="chrono" style="--p: {{ $reste / 30 * 100 }}">
+        <div id="secondes">{{ $reste }}</div>
+    </div>
 </div>
+
+<div class="segments">
+    @for ($i = 1; $i <= $total; $i++)
+        <i class="{{ $i < $numero ? 'fait' : ($i == $numero ? 'actuel' : '') }}"></i>
+    @endfor
+</div>
+
+@if (session('erreur'))
+    <div class="alert-error">{{ session('erreur') }}</div>
+@endif
+
+<form id="form-question" method="POST" action="/tests/{{ $test->id }}/repondre">
+    @csrf
+    <input type="hidden" name="question_id" value="{{ $question->id }}">
+
+    <div class="question-zone">
+        <span class="competence">{{ $question->competence }}</span>
+        <h1 class="enonce">{{ $question->enonce }}</h1>
+
+        <div class="choix-liste">
+            @foreach ($question->choix as $numeroChoix => $texte)
+                <label class="choix-carte">
+                    <input type="radio" name="reponse" value="{{ $numeroChoix }}">
+                    <span class="lettre">{{ ['A', 'B', 'C', 'D'][$numeroChoix] }}</span>
+                    {{ $texte }}
+                </label>
+            @endforeach
+        </div>
+    </div>
+
+    <div class="examen-bas">
+        <p class="touches"><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> puis <kbd>Entrée</kbd></p>
+        <button type="submit" class="btn btn-grand">Valider</button>
+    </div>
+</form>
 
 <script>
     let reste = {{ $reste }};
     const affichage = document.getElementById('secondes');
+    const chrono = document.getElementById('chrono');
 
     const minuteur = setInterval(function () {
         reste = reste - 1;
         affichage.textContent = reste;
+        chrono.style.setProperty('--p', reste / 30 * 100);
 
         if (reste <= 5) {
-            affichage.classList.add('urgent');
+            chrono.classList.add('urgent');
         }
 
         if (reste <= 0) {
@@ -55,5 +73,19 @@
             document.getElementById('form-question').submit();
         }
     }, 1000);
+
+    document.addEventListener('keydown', function (e) {
+        const position = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+        const choix = document.querySelectorAll('input[name=reponse]');
+
+        if (position >= 0 && choix[position]) {
+            choix[position].checked = true;
+        }
+
+        if (e.key === 'Enter' && document.querySelector('input[name=reponse]:checked')) {
+            e.preventDefault();
+            document.getElementById('form-question').submit();
+        }
+    });
 </script>
 @endsection

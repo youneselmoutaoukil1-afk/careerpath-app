@@ -3,58 +3,109 @@
 @section('title', 'Résultat du QCM')
 
 @section('content')
-<div class="card">
-    <h2>{{ $test->training ? 'Entraînement' : 'QCM' }} — {{ $test->poste->titre }}</h2>
+@if (session('erreur'))
+    <div class="alert-error">{{ session('erreur') }}</div>
+@endif
 
-    @if (session('erreur'))
-        <div class="alert-error">{{ session('erreur') }}</div>
-    @endif
+@php
+    $bonnes = $questions->filter(fn ($q) => $q->reponse_etudiant == $q->bonne_reponse)->count();
+    $couleur = $test->note >= 14 ? 'var(--vert)' : ($test->note >= 10 ? 'var(--jaune)' : 'var(--rouge)');
+@endphp
 
-    <p class="score">Ta note : <strong>{{ $test->note }}/20</strong></p>
-    <p>Score global : <strong>{{ $test->score_global }}/100</strong>
-        (40% CV {{ $test->cv->score_cv }}/100 + 60% test {{ $test->score_test }}/100)</p>
-    <p><a href="/cv/{{ $test->cv_id }}">← Retour à l'analyse du CV</a></p>
+<div class="card rapport">
+    <div class="anneau" style="--p: {{ $test->note * 5 }}; --c: {{ $couleur }}">
+        <div>{{ $test->note }}<small>sur 20</small></div>
+    </div>
+
+    <div>
+        <span class="competence">{{ $test->training ? 'Entraînement' : 'QCM' }} · {{ $test->poste->titre }}</span>
+        <h1>Score global <span class="degrade">{{ $test->score_global }}</span>/100</h1>
+
+        <div class="decomposition">
+            <div>
+                <span>CV (40 %)</span>
+                <div class="jauge"><i style="width: {{ $test->cv->score_cv }}%"></i></div>
+                <span>{{ $test->cv->score_cv }}</span>
+            </div>
+            <div>
+                <span>Test (60 %)</span>
+                <div class="jauge"><i style="width: {{ $test->score_test }}%"></i></div>
+                <span>{{ $test->score_test }}</span>
+            </div>
+        </div>
+
+        <div class="compteurs">
+            <span class="tag tag-vert">✓ {{ $bonnes }} juste(s)</span>
+            <span class="tag tag-rouge">✗ {{ $questions->count() - $bonnes }} erreur(s)</span>
+            <a href="/cv/{{ $test->cv_id }}" class="tag">← Analyse du CV</a>
+        </div>
+    </div>
 </div>
 
-<div class="card">
-    <h3>Recommandations</h3>
-
-    @if (count($test->recommandations ?? []) == 0)
-        <p>Bravo, aucune erreur ! Tu maîtrises les compétences de ce test.</p>
-    @else
-        <p>Tu dois réviser ces compétences :</p>
-        <ul>
+<div class="card lancer">
+    <div>
+        <h2>Recommandations</h2>
+        @if (count($test->recommandations ?? []) == 0)
+            <p>Aucune erreur. Bravo !</p>
+        @else
+            <p style="margin-bottom:10px">À réviser :</p>
             @foreach ($test->recommandations as $competence)
-                <li>{{ $competence }}</li>
+                <span class="tag">{{ $competence }}</span>
             @endforeach
-        </ul>
+        @endif
+    </div>
 
-        <form method="POST" action="/tests/{{ $test->id }}/training">
+    @if (count($test->recommandations ?? []) > 0)
+        <form method="POST" action="/tests/{{ $test->id }}/training" class="avec-chargement">
             @csrf
-            <button type="submit" class="btn">M'entraîner sur mes erreurs</button>
+            <button type="submit" class="btn btn-grand">S'entraîner</button>
         </form>
     @endif
 </div>
 
-@foreach ($questions as $i => $q)
-    <div class="card question {{ $q->reponse_etudiant == $q->bonne_reponse ? 'juste' : 'faux' }}">
-        <p class="competence">{{ $q->competence }}</p>
-        <h3>{{ $i + 1 }}. {{ $q->enonce }}</h3>
+<h2>Correction</h2>
 
-        @if ($q->reponse_etudiant == 4)
-            <p>Ta réponse : <strong>temps écoulé</strong> ✘</p>
-        @else
-            <p>Ta réponse : <strong>{{ $q->choix[$q->reponse_etudiant] ?? '-' }}</strong>
-                {{ $q->reponse_etudiant == $q->bonne_reponse ? '✔' : '✘' }}</p>
-        @endif
+<div class="correction">
+    @foreach ($questions as $i => $q)
+        <details class="{{ $q->reponse_etudiant == $q->bonne_reponse ? 'juste' : 'faux' }}">
+            <summary>
+                <span class="marque">{{ $q->reponse_etudiant == $q->bonne_reponse ? '✓' : '✗' }}</span>
+                <span>{{ $i + 1 }}. {{ $q->enonce }}</span>
+                <span class="competence">{{ $q->competence }}</span>
+            </summary>
 
-        @if ($q->reponse_etudiant != $q->bonne_reponse)
-            <p>Bonne réponse : <strong>{{ $q->choix[$q->bonne_reponse] }}</strong></p>
-        @endif
+            <div class="detail">
+                @if ($q->reponse_etudiant == 4)
+                    <p>Ta réponse : <strong>temps écoulé</strong></p>
+                @else
+                    <p>Ta réponse : <strong>{{ $q->choix[$q->reponse_etudiant] ?? '-' }}</strong></p>
+                @endif
 
-        @if ($q->explication)
-            <p class="explication">{{ $q->explication }}</p>
-        @endif
+                @if ($q->reponse_etudiant != $q->bonne_reponse)
+                    <p>Bonne réponse : <strong>{{ $q->choix[$q->bonne_reponse] }}</strong></p>
+                @endif
+
+                @if ($q->explication)
+                    <p class="explication">{{ $q->explication }}</p>
+                @endif
+            </div>
+        </details>
+    @endforeach
+</div>
+
+<div class="chargement" id="chargement" hidden>
+    <div>
+        <div class="rond"></div>
+        <h2>Préparation…</h2>
+        <p class="gris">10 à 30 secondes.</p>
     </div>
-@endforeach
+</div>
+
+<script>
+    document.querySelectorAll('.avec-chargement').forEach(function (formulaire) {
+        formulaire.addEventListener('submit', function () {
+            document.getElementById('chargement').hidden = false;
+        });
+    });
+</script>
 @endsection
