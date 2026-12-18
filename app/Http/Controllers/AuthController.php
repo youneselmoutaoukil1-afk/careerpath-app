@@ -57,12 +57,16 @@ class AuthController extends Controller
         if (! Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['email' => 'Identifiants incorrects.'])
-                ->onlyInput('email');
+                ->withInput($request->only('email'));
         }
 
         $request->session()->regenerate();
 
-        return redirect('/')->with('success', 'Connexion réussie.');
+        if (Auth::user()->role == 'admin') {
+            return redirect('/admin/dashboard');
+        }
+
+        return redirect('/');
     }
 
     public function logout(Request $request)

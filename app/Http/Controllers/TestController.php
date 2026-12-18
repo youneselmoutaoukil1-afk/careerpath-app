@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BanqueQuestion;
 use App\Models\Cv;
+use App\Models\Poste;
 use App\Models\Test;
 use Illuminate\Http\Request;
 
@@ -75,9 +77,14 @@ Réponds UNIQUEMENT en JSON avec exactement ce format :
 }";
 
         $resultat = $this->appelerGemini([['text' => $consigne]]);
+        $horsLigne = false;
+
+        $erreurIa = '';
 
         if (is_string($resultat)) {
-            return redirect('/cv/' . $cv->id)->with('erreur', $resultat);
+            $erreurIa = $resultat;
+            $resultat = $this->questionsSansIa($poste, $competencesCiblees, $training);
+            $horsLigne = true;
         }
 
         $test = Test::create([
@@ -115,7 +122,25 @@ Réponds UNIQUEMENT en JSON avec exactement ce format :
             return redirect('/cv/' . $cv->id)->with('erreur', "L'IA n'a pas créé de questions. Réessaie.");
         }
 
+        if ($horsLigne) {
+            return redirect('/tests/' . $test->id)
+                ->with('success', "L'IA n'est pas disponible ($erreurIa) : ce QCM vient de la banque de questions.");
+        }
+
         return redirect('/tests/' . $test->id);
+    }
+
+    private function questionsSansIa(Poste $poste, array $cibles, bool $training)
+    {
+        $competences = $training ? $cibles : $poste->competences;
+
+        $questions = BanqueQuestion::whereIn('competence', $competences)->inRandomOrder()->take(10)->get();
+
+        if ($questions->count() == 0) {
+            $questions = BanqueQuestion::whereIn('competence', $poste->competences)->inRandomOrder()->take(10)->get();
+        }
+
+        return ['questions' => $questions->toArray()];
     }
 
     public function show(Test $test)

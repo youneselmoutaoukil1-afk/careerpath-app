@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cv;
 use App\Models\Poste;
+use App\Services\LecteurPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -79,14 +80,59 @@ Réponds UNIQUEMENT en JSON, en français, avec exactement ces clés :
             ['text' => $consigne],
         ]);
 
+        $message = "Ton CV a été analysé par l'IA.";
+
         if (is_string($analyse)) {
-            return redirect('/cv/' . $cv->id)->with('erreur', $analyse);
+            $message = "L'IA n'est pas disponible ($analyse) : ton CV a été analysé hors ligne.";
+            $analyse = $this->analyseSansIa($cv);
         }
 
         $cv->analyse = $analyse;
         $cv->score_cv = max(0, min(100, (int) ($analyse['score'] ?? 0)));
         $cv->save();
 
-        return redirect('/cv/' . $cv->id)->with('success', "Ton CV a été analysé par l'IA.");
+        return redirect('/cv/' . $cv->id)->with('success', $message);
+    }
+
+    private function analyseSansIa(Cv $cv)
+    {
+        $texte = mb_strtolower(LecteurPdf::texte(Storage::get($cv->fichier)));
+        $competences = $cv->poste->competences;
+
+        $trouvees = [];
+        $manquantes = [];
+
+        foreach ($competences as $competence) {
+            if (preg_match('/\b' . preg_quote(mb_strtolower($competence), '/') . '\b/u', $texte)) {
+                $trouvees[] = $competence;
+            } else {
+                $manquantes[] = $competence;
+            }
+        }
+
+        $score = round(count($trouvees) / count($competences) * 100);
+
+        $conseils = array_map(fn ($c) => "Si tu connais $c, ajoute-le dans ton CV avec un projet.", $manquantes);
+
+        if (count($conseils) == 0) {
+            $conseils[] = 'Ton CV cite toutes les compétences du poste : ajoute tes projets (lien GitHub) pour le prouver.';
+        }
+
+        if (trim($texte) == '') {
+            $resume = "Analyse hors ligne : le texte de ce PDF n'a pas pu être lu (CV scanné ou image).";
+        } else {
+            $resume = 'Analyse hors ligne (sans IA) : ' . count($trouvees) . ' compétence(s) sur '
+                . count($competences) . ' du poste trouvée(s) dans ton CV.';
+        }
+
+        return [
+            'resume' => $resume,
+            'competences_trouvees' => $trouvees,
+            'competences_manquantes' => $manquantes,
+            'points_forts' => array_map(fn ($c) => "Tu cites déjà $c dans ton CV.", $trouvees),
+            'conseils' => $conseils,
+            'score' => $score,
+            'hors_ligne' => true,
+        ];
     }
 }
