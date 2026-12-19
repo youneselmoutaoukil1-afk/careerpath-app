@@ -3,57 +3,81 @@
 @section('title', 'Analyse du CV')
 
 @section('content')
-<div class="card">
-    <h2>Analyse du CV — {{ $cv->poste->titre }}</h2>
+@if (session('erreur'))
+    <div class="alert-error">{{ session('erreur') }}</div>
+@endif
 
-    @if (session('erreur'))
-        <div class="alert-error">{{ session('erreur') }}</div>
-    @endif
+<div class="{{ $cv->analyse ? 'haut-analyse' : '' }}">
+<div class="card rapport">
+    <div class="anneau" style="--p: {{ $cv->score_cv }}">
+        <div>{{ $cv->analyse ? $cv->score_cv : '?' }}<small>score CV</small></div>
+    </div>
 
-    @if ($cv->analyse)
-        <p class="score">Score du CV : <strong>{{ $cv->score_cv }}/100</strong></p>
-        <p>{{ $cv->analyse['resume'] ?? '' }}</p>
-    @else
-        <p>Ce CV n'a pas encore été analysé par l'IA.</p>
-    @endif
+    <div>
+        <div class="rapport-haut">
+            <div>
+                <span class="competence">{{ $cv->poste->titre }}</span>
+                @if (! empty($cv->analyse['hors_ligne']))
+                    <span class="competence">Hors ligne</span>
+                @endif
+            </div>
+            <form method="POST" action="/cv/{{ $cv->id }}/analyser" class="avec-chargement">
+                @csrf
+                <button type="submit" class="btn btn-clair">
+                    {{ $cv->analyse ? 'Relancer' : 'Analyser' }}
+                </button>
+            </form>
+        </div>
 
-    <form method="POST" action="/cv/{{ $cv->id }}/analyser">
-        @csrf
-        <button type="submit" class="btn">
-            {{ $cv->analyse ? 'Relancer l\'analyse' : 'Analyser avec l\'IA' }}
-        </button>
-    </form>
+        <h1>Analyse du CV</h1>
+        <p class="gris">{{ $cv->analyse['resume'] ?? 'Pas encore analysé.' }}</p>
+    </div>
 </div>
 
 @if ($cv->analyse)
-    <div class="etapes">
+    <div class="carte-test">
+        <span class="etape-suivante">
+            <span class="point-vivant"></span>
+            Étape suivante
+        </span>
+        <h2>Passe le QCM</h2>
+        <p>10 questions · 30 s chacune</p>
+        <form method="POST" action="/cv/{{ $cv->id }}/test" class="avec-chargement">
+            @csrf
+            <button type="submit" class="btn btn-orange btn-grand btn-pulse">
+                Commencer le test
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+        </form>
+    </div>
+@endif
+</div>
+
+@if ($cv->analyse)
+    <div class="grille-2">
         <div class="card">
             <h3>Compétences trouvées</h3>
-            <ul>
-                @forelse ($cv->analyse['competences_trouvees'] ?? [] as $c)
-                    <li>{{ $c }}</li>
-                @empty
-                    <li>Aucune</li>
-                @endforelse
-            </ul>
+            @forelse ($cv->analyse['competences_trouvees'] ?? [] as $c)
+                <span class="tag tag-vert">✓ {{ $c }}</span>
+            @empty
+                <p class="gris">Aucune</p>
+            @endforelse
         </div>
 
         <div class="card">
-            <h3>Compétences manquantes</h3>
-            <ul>
-                @forelse ($cv->analyse['competences_manquantes'] ?? [] as $c)
-                    <li>{{ $c }}</li>
-                @empty
-                    <li>Aucune</li>
-                @endforelse
-            </ul>
+            <h3>À travailler</h3>
+            @forelse ($cv->analyse['competences_manquantes'] ?? [] as $c)
+                <span class="tag tag-rouge">✗ {{ $c }}</span>
+            @empty
+                <p class="gris">Aucune</p>
+            @endforelse
         </div>
     </div>
 
-    <div class="etapes">
+    <div class="grille-2">
         <div class="card">
             <h3>Points forts</h3>
-            <ul>
+            <ul class="liste">
                 @foreach ($cv->analyse['points_forts'] ?? [] as $p)
                     <li>{{ $p }}</li>
                 @endforeach
@@ -62,7 +86,7 @@
 
         <div class="card">
             <h3>Conseils</h3>
-            <ul>
+            <ul class="liste conseils">
                 @foreach ($cv->analyse['conseils'] ?? [] as $c)
                     <li>{{ $c }}</li>
                 @endforeach
@@ -70,26 +94,37 @@
         </div>
     </div>
 
-    <div class="card">
-        <h3>Teste tes compétences</h3>
-        <p>L'IA va créer un QCM de 10 questions sur les compétences du poste (ça prend environ 30 secondes).</p>
-
-        <form method="POST" action="/cv/{{ $cv->id }}/test">
-            @csrf
-            <button type="submit" class="btn">Passer le test</button>
-        </form>
-
-        @foreach ($tests as $test)
-            <p>
-                Test du {{ $test->created_at->format('d/m/Y H:i') }} —
-                @if ($test->statut == 'termine')
-                    note : {{ $test->note }}/20
-                @else
-                    pas encore terminé
-                @endif
-                — <a href="/tests/{{ $test->id }}">Ouvrir</a>
-            </p>
-        @endforeach
-    </div>
+    @if ($tests->count() > 0)
+        <div class="card">
+            <h3>Mes tests</h3>
+            @foreach ($tests as $test)
+                <div class="ligne">
+                    <span>{{ $test->training ? 'Entraînement' : 'Test' }} · {{ $test->created_at->format('d/m/Y H:i') }}</span>
+                    @if ($test->statut == 'termine')
+                        <span class="badge">{{ $test->note }}/20</span>
+                    @else
+                        <span class="badge badge-clair">en cours</span>
+                    @endif
+                    <a href="/tests/{{ $test->id }}">Ouvrir</a>
+                </div>
+            @endforeach
+        </div>
+    @endif
 @endif
+
+<div class="chargement" id="chargement" hidden>
+    <div>
+        <div class="rond"></div>
+        <h2>Préparation…</h2>
+        <p class="gris">10 à 30 secondes.</p>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.avec-chargement').forEach(function (formulaire) {
+        formulaire.addEventListener('submit', function () {
+            document.getElementById('chargement').hidden = false;
+        });
+    });
+</script>
 @endsection
